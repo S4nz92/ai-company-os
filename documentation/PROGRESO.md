@@ -68,9 +68,17 @@ cd ../frontend && npm run dev                                 # http://localhost
 
 - Alternativa gratuita preparada: FreeLLMAPI (app local ya instalada, http://127.0.0.1:31415, proveedores sin clave como Kilo Gateway y OVH). En la app: proveedor `openai_compat` renombrado «FreeLLMAPI (gratis, local)» con base_url `http://host.docker.internal:31415/v1` y perfil `freellm-auto` (modelo `auto`, coste 0). FALTA: pegar la clave unificada `freellmapi-…` (página Claves > Clave de API unificada de FreeLLMAPI) en Configuración > Proveedores. Luego asignar el perfil a un agente y repetir la prueba de la sección 6c.
 
+## 6d. Prueba con modelo gratuito (FreeLLMAPI, modelo `auto`) — 2026-12-14
+- Clave unificada pegada por el usuario en Configuración; "Probar proveedor" OK (463 ms). Perfil `freellm-auto` asignado a `research_lead` con el simulado de respaldo.
+- Resultado 1 (PRJ-0005): el modelo usó bien las herramientas (web_fetch, search_documents, memory_search) y escribió un informe de 322 palabras, pero Calidad lo rechazó: faltaban los títulos de sección en formato Markdown (`## Resumen ejecutivo`) y el propio agente afirmó en su resumen que sí estaban (Calidad detectó la afirmación falsa).
+- Corregido (causa raíz): `backend/app/agents/runtime.py` — PROTOCOL ahora indica que cada sección exigida va como título Markdown exacto.
+- Resultado 2: el modelo a veces responde con razonamiento en texto en vez de JSON ("El modelo no devolvió JSON válido tras 3 intentos" → tarea bloqueada). Corregido: `parse_action` recorre todos los `{` y usa la última acción válida; test nuevo `backend/tests/test_parse_action.py`. Backend: 68 tests OK.
+- PRJ-0006 (prompt solo con la 1.ª corrección) quedó bloqueada por «máximo de pasos (12)». PRJ-0007 (con ambas correcciones) estaba en ejecución al cerrar; resultado NO verificado.
+- Limitación: cada paso tarda ~15–40 s con el router gratuito; con 12 pasos y `max_runtime_s` 300 la tarea de Investigación roza el límite. Solo se probó `research_lead`; el resto de agentes siguen con el simulado. Datos de prueba: PRJ-0004…0007.
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
 3. Decidir sobre git (commit/repositorio) â€” aÃºn no hecho.
 4. Cubrir lo pendiente de la secciÃ³n 5 segÃºn prioridad del negocio.
+
 
