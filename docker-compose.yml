@@ -1,0 +1,39 @@
+# AI Company OS — despliegue local (Windows 11 + Docker Desktop/WSL2) y Linux.
+name: ai-company-os
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment: { POSTGRES_USER: aicos, POSTGRES_DB: aicos, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?ejecuta infrastructure/scripts/make_env.py}" }
+    volumes: [pgdata:/var/lib/postgresql/data, ./infrastructure/database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U aicos"], interval: 5s, timeout: 5s, retries: 10 }
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
+  api:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment: { AICOS_EMBEDDED_WORKER: "false", AICOS_AUTO_CREATE_TABLES: "false" }
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    ports: ["127.0.0.1:8000:8000"]
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment: { AICOS_AUTO_CREATE_TABLES: "false" }
+    command: ["python", "-m", "app.worker_main"]
+    depends_on: { api: { condition: service_healthy } }
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [api]
+    ports: ["${WEB_PORT:-8080}:80"]
+  ollama:  # opcional: docker compose --profile local-llm up -d
+    image: ollama/ollama:latest
+    profiles: [local-llm]
+    restart: unless-stopped
+    volumes: [ollama:/root/.ollama]
+volumes: { pgdata: {}, ollama: {} }
