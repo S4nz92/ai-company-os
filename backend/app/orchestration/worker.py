@@ -43,6 +43,7 @@ def execute_task(task_id: str, worker_id: str) -> None:
             q.finish_agent(db, agent.id, "waiting_approval")
             return
         if out.kind == "failed":
+            task.checkpoint = {}  # un fallo de lógica no se reanuda: el estado viejo (pasos gastados, avisos) haría fallar el reintento al instante
             q.handle_failure(db, task, out.detail)
             q.finish_agent(db, agent.id, "blocked")
             return

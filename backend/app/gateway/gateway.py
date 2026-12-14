@@ -46,7 +46,7 @@ def _candidates(db: Session, agent: Agent) -> list[ModelProfile]:
     return out
 
 
-def chat(db: Session, agent: Agent, messages: list[dict], *, task_id: str | None = None, purpose: str = "act", meta: dict | None = None) -> LLMResult:
+def chat(db: Session, agent: Agent, messages: list[dict], *, task_id: str | None = None, purpose: str = "act", meta: dict | None = None, prefer_fallback: bool = False) -> LLMResult:
     # Límites de coste (aplicados en backend, no en el prompt)
     if month_spend(db) >= monthly_budget(db):
         raise BudgetExceeded("Presupuesto mensual de IA agotado")
@@ -54,6 +54,8 @@ def chat(db: Session, agent: Agent, messages: list[dict], *, task_id: str | None
     if task_id and lim.get("max_cost_usd_per_task") is not None and task_spend(db, task_id) >= float(lim["max_cost_usd_per_task"]):
         raise BudgetExceeded("Límite de coste por tarea superado")
     cands = _candidates(db, agent)
+    if prefer_fallback and len(cands) > 1:  # el principal ya no entregó en intentos previos: se prueba antes el respaldo
+        cands = cands[1:] + cands[:1]
     if not cands:
         raise AllModelsFailed(f"El agente '{agent.key}' no tiene ningún modelo habilitado")
     errors: list[str] = []

@@ -96,11 +96,18 @@ cd ../frontend && npm run dev                                 # http://localhost
 - Cambios: `n_verify` con aviso concreto (llamada de ejemplo + secciones exigidas); evento `final_raw` por cada finalización (texto crudo del modelo, visible en los eventos de la tarea) para depurar. 68 tests OK.
 - Para continuar: (a) elegir en FreeLLMAPI un modelo concreto/cadena más fuerte en vez de `auto` (cambiar `model_name` del perfil `freellm-auto`), o (b) usar la API de Anthropic para los agentes de entregables, o (c) mantener el simulado de respaldo reintentando con él cuando el real no entregue (no implementado).
 - Datos de prueba abiertos: PRJ-0013 (Marketing bloqueada, PM pendiente).
+## 6h. Marketing resuelto y cadena completa con modelo gratuito (2026-12-14)
+- Causa raíz real de que las tareas bloqueadas fallaran «al instante» al reintentar: el `checkpoint` de la tarea (pasos gastados, contador de avisos, transcripción) se conservaba entre intentos, así que cada reintento heredaba el error («máximo de pasos», «finalizó sin entregable») sin ejecutar nada. Arreglo: `orchestration/worker.py` limpia el checkpoint cuando una ejecución termina en fallo de lógica, y la acción manual `retry` (`api/routes_core.py`) también. Las caídas del worker siguen reanudando desde el checkpoint (diseño original).
+- Respaldo ante mal trabajo (no solo ante errores del proveedor): `gateway.chat(prefer_fallback=...)`; `runtime.py` lo activa desde el 2.º intento de una tarea (`attempts >= 2`), de modo que si el modelo real no entrega, el reintento usa el siguiente perfil (simulado). Test `tests/test_fallback_order.py`. Total: 69 tests OK.
+- Resultado PRJ-0013 tras estos arreglos: las 6 tareas `completed` y el proyecto `completed`; entregables validados por Calidad: PM 267 palabras (tras una ronda de corrección: la primera vez entregó 7 palabras afirmando estar completo), Administración 132, Marketing 315, Investigación 407. Modelo `auto` de FreeLLMAPI: 178 llamadas, ~620k tokens, coste 0 US$.
+- Límite que persiste: el modelo gratuito miente sobre la completitud con frecuencia; es la validación independiente de Calidad la que lo evita. Una sola cadena completa verificada; la fiabilidad estadística no está medida.
+- Pendiente: liberar bloqueos de agente huérfanos (sección 6f), `resolver` en nginx.
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
 3. Decidir sobre git (commit/repositorio) â€” aÃºn no hecho.
 4. Cubrir lo pendiente de la secciÃ³n 5 segÃºn prioridad del negocio.
+
 
 
 

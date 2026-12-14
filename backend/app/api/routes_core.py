@@ -400,7 +400,7 @@ def task_action(tid: str, body: TaskAction, db: Session = Depends(get_db), user:
         elif body.action == "retry":
             if t.status not in ("blocked", "rejected"):
                 raise HTTPException(409, "Solo se reintentan tareas bloqueadas o rechazadas")
-            t.attempts, t.next_attempt_at, t.last_error = 0, None, None
+            t.attempts, t.next_attempt_at, t.last_error, t.checkpoint = 0, None, None, {}
             ts.transition(db, t, "assigned", "user", user.id, body.note or "Reintento manual")
         elif body.action == "comment":
             t.feedback = [*(t.feedback or []), {"from": f"user:{user.name}", "text": body.note, "ts": utcnow().isoformat()}]

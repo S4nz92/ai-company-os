@@ -153,7 +153,7 @@ class AgentRuntime:
         if st.get("plan") or st.get("results"):
             return {}
         msgs = [{"role": "system", "content": self._system()}, {"role": "user", "content": self._context_text() + "\n\nRedacta un plan breve (3-5 pasos) en texto plano."}]
-        res = gateway.chat(self.db, self.agent, msgs, task_id=self.task.id, purpose="plan", meta=self._meta(st, "plan"))
+        res = gateway.chat(self.db, self.agent, msgs, task_id=self.task.id, purpose="plan", meta=self._meta(st, "plan"), prefer_fallback=self.task.attempts >= 2)
         st2: RState = {"plan": res.text.strip()[:1500]}
         ts.record_event(self.db, self.task, "plan", "agent", self.agent.id, {"plan": st2["plan"]})
         self._checkpoint({**st, **st2})
@@ -194,7 +194,7 @@ class AgentRuntime:
         left = self.max_steps - st.get("step", 0)
         if left <= 4:  # un modelo real no sabe su presupuesto de pasos: si no se le avisa, investiga hasta agotarlo sin entregar
             msgs.append({"role": "user", "content": f"AVISO: te quedan {left} pasos. Crea ya el entregable con create_document (con todas las secciones exigidas) y finaliza con el JSON final."})
-        res = gateway.chat(self.db, self.agent, msgs, task_id=self.task.id, purpose="act", meta=self._meta(st, "act"))
+        res = gateway.chat(self.db, self.agent, msgs, task_id=self.task.id, purpose="act", meta=self._meta(st, "act"), prefer_fallback=self.task.attempts >= 2)
         action = parse_action(res.text)
         if action is None:
             inv = st.get("invalid", 0) + 1
