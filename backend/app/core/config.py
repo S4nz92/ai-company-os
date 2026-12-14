@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     smtp_password: str | None = None
     smtp_from: str = "no-reply@example.com"
     n8n_webhook_url: str | None = None
+    telegram_bot_token: str | None = None
+    telegram_chat_id: str | None = None
 
     web_fetch_allowed_hosts: str = ""  # vacío = cualquier host público (SSRF bloqueado igualmente)
     seed_on_start: bool = True

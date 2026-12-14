@@ -158,4 +158,7 @@ def evaluate(
     db.add(ap)
     db.flush()
     audit(db, "agent", agent.id, "approval.requested", "approval", ap.id, {"action": action_key, "level": adef.level, "task_id": ap.task_id})
+    from ..core.notify import notify_owner
+
+    notify_owner(f"🔔 {agent.name} ({agent.role_title}) pide aprobación nivel {adef.level}:\n{ap.description}\n\nResuélvelo en Aprobaciones.")
     return Decision(False, True, adef.level, "Se ha solicitado aprobación humana", ap.id, "approval_required")

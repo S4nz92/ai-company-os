@@ -99,6 +99,9 @@ def handle_failure(db: Session, task: Task, error: str, *, fatal: bool = False) 
     else:
         ts.transition(db, task, "blocked", "system", None, f"Bloqueada: {error[:200]}")
         db.add(Alert(kind="task_blocked", severity="critical", message=f"Tarea bloqueada: {task.title} — {error[:200]}", entity_type="task", entity_id=task.id, dedupe_key=f"task_blocked:{task.id}"))
+        from ..core.notify import notify_owner
+
+        notify_owner(f"⛔ Tarea bloqueada: {task.title}\n{error[:300]}")
         db.add(Message(project_id=task.project_id, task_id=task.id, sender_type="system", recipient_user=True, type="blocker", priority="high", subject=f"Bloqueo: {task.title}", content=error[:1000]))
     audit(db, "system", None, "task.failure", "task", task.id, {"error": error[:300], "attempts": task.attempts, "fatal": fatal}, "error")
     db.commit()
