@@ -86,11 +86,18 @@ cd ../frontend && npm run dev                                 # http://localhost
 - Nota: al reconstruir el worker, las tareas en curso se reintentan y compiten por el bloqueo por agente con la prueba nueva (PRJ-0009 y PRJ-0010 se intercalaron).
 - Hallazgos posteriores (PRJ-0010/0011): (1) el CEO con modelo real delegaba una tarea genérica al COO, que escribía un plan de 414 palabras en vez de planificar: el proyecto se completaba con solo 2 tareas. Arreglo: `workflows.py` `start_objective` añade a la tarea del CEO requisitos explícitos (delegar kind `planning` con criterio `tasks_created` min 3). (2) El COO terminaba sin llamar a `plan_project` (0 tareas, rechazado por Calidad). Arreglo: `runtime.py` `_context_text` añade, solo en tareas `planning`, instrucciones de usar `plan_project` con lista de agentes (`role_title`) y tipos de entregable. 68 tests OK.
 - ESTADO AL PAUSAR: la 8.ª prueba (PRJ-0012, con ambos arreglos) estaba en ejecución (CEO en curso); resultado NO verificado. Perfil gratuito `freellm-auto` asignado a ceo, coo, strategy_lead, marketing_lead, pm, research_lead. FreeLLMAPI (bandeja) y Docker Desktop deben estar abiertos para continuar; al reiniciar el PC: abrir FreeLLMAPI, abrir Docker Desktop y `docker compose up -d` en la carpeta del proyecto. Commits locales sin subir a GitHub (requiere token nuevo).
+## 6f. Sesión de reanudación (2026-12-14, tarde)
+- Tras reiniciar el PC: abrir Docker Desktop y FreeLLMAPI, `docker compose up -d`. Verificado.
+- Hallazgos y arreglos (todos en `backend/app/agents/runtime.py`, 68 tests OK): (1) tras una herramienta denegada se lista al agente las herramientas que sí tiene; (2) `n_verify` avisa (máx. 2 veces) si una tarea con criterio `tasks_created` finaliza sin haber creado tareas. Con ellos, el COO con modelo gratuito planificó con `plan_project` (PRJ-0013: CEO y COO completados, creó tareas pm/admin_lead/marketing_lead/research_lead).
+- Carencia de resiliencia (NO corregida): el bloqueo exclusivo por agente (`resource_locks`, `ttl=600` s en `orchestration/queue.py`) queda retenido hasta 10 min si el worker se reinicia o se cancela una tarea en ejecución; las tareas del agente esperan sin motivo aparente. Solución manual: `docker compose exec postgres psql -U aicos -d aicos -c "delete from resource_locks where resource_key like 'agent:%'"`. Mejora pendiente: liberar bloqueos de workers muertos al arrancar o al cancelar.
+- Carencia (NO corregida): tras reconstruir solo `api`, nginx conserva la IP antigua y devuelve 502; arreglo manual `docker compose restart web`. Mejora pendiente: `resolver 127.0.0.11` en `frontend/nginx.conf`.
+- Se canceló vía API todo el trabajo abierto de pruebas anteriores (PRJ-0004…0012).
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
 3. Decidir sobre git (commit/repositorio) â€” aÃºn no hecho.
 4. Cubrir lo pendiente de la secciÃ³n 5 segÃºn prioridad del negocio.
+
 
 
 

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..database.base import utcnow
@@ -175,7 +175,8 @@ class AgentRuntime:
             transcript.append({"role": "user", "content": f"RESULTADO {key} (ok): {_trim(body)}"})
         else:
             results.append({"tool": key, "status": out.status, "error": out.error})
-            transcript.append({"role": "user", "content": f"RESULTADO {key} ({out.status}): {out.error}"})
+            hint = f" Herramientas que sí puedes usar: {', '.join(self.agent.tools or [])}." if out.status == "denied" else ""
+            transcript.append({"role": "user", "content": f"RESULTADO {key} ({out.status}): {out.error}{hint}"})
         return {"transcript": transcript, "results": results, "pending": None, "step": st.get("step", 0) + 1}
 
     def n_act(self, st: RState) -> RState:
@@ -218,6 +219,13 @@ class AgentRuntime:
             if n > 2:
                 return {"error": "El agente finalizó sin producir el entregable requerido"}
             tr = [*st.get("transcript", []), {"role": "user", "content": "Aún no has creado el entregable (documento). Créalo con create_document antes de finalizar."}]
+            return {"transcript": tr, "final": None, "nudges": n}
+        needs_plan = any(c.get("type") == "tasks_created" for c in t.acceptance_criteria or [])
+        if needs_plan and not self.db.scalar(select(func.count()).select_from(Task).where(Task.parent_task_id == t.id, Task.kind != "correction")):
+            n = st.get("nudges", 0) + 1
+            if n > 2:
+                return {"error": "El agente finalizó sin crear las tareas del plan"}
+            tr = [*st.get("transcript", []), {"role": "user", "content": "Aún no has creado ninguna tarea. Llama a plan_project con 'tasks' antes de finalizar."}]
             return {"transcript": tr, "final": None, "nudges": n}
         return {}
 
