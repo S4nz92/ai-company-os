@@ -157,3 +157,15 @@ cd ../frontend && npm run dev                                 # http://localhost
 
 
 
+
+## 8. Tareas pendientes (lista vigente, 2026-12-15; sustituye a la sección 7)
+Orden de ejecución acordado; no se pasa a la siguiente sin resolver la anterior.
+1. [en curso] Medir la fiabilidad del modelo gratuito: 5 cadenas completas seguidas (`scratchpad/rel.ps1`, resultados en `rel_results.jsonl`). Registrar el recuento en PROGRESO al terminar.
+2. Arreglar los fallos que salgan de la medición.
+3. **Aprobar y rechazar desde Telegram** (nuevo, pedido por el propietario): hoy Telegram solo avisa. Hace falta recibir la respuesta (botones «Aprobar/Rechazar» o getUpdates/webhook), aceptar solo el chat del propietario (`AICOS_TELEGRAM_CHAT_ID`), y mantener las reglas: nivel 3 solo propietario, aprobación exacta y de un solo uso, todo auditado. Pensar el riesgo de que el token filtrado permita aprobar pagos: limitar a niveles bajos o pedir confirmación.
+4. Limpiar datos de prueba (PRJ-0001..00xx, movimientos de Finanzas de prueba, cliente «Empresa Prueba SL», aprobación de 99 € pendiente), con backup previo.
+5. Puesta en producción: HTTPS, claves y contraseñas de producción, copias automáticas, acceso fuera del PC (hay que decidir dónde alojarlo).
+6. Subir los commits locales a GitHub (necesita token del propietario; llevan ~8 sin subir).
+7. Restaurar los ajustes de energía del PC (suspensión con corriente alterna estaba en 5 min; se puso en 0 para la medición nocturna).
+8. Decisiones del propietario pendientes: ¿modelo más fuerte que el gratuito (clave Anthropic) o seguir con FreeLLMAPI?; ¿dónde alojar la producción?
+Sin probar: `aicos.sh` en Linux, `restore` sobre la base viva, cancelar una llamada al modelo ya en curso.
