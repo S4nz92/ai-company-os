@@ -2,6 +2,7 @@
 # Gmail necesita una "contraseña de aplicación" (myaccount.google.com/apppasswords), no la contraseña normal.
 param([Parameter(Mandatory)][string]$Email, [string]$HostName = "smtp.gmail.com", [int]$Port = 587)
 Set-Location (Join-Path $PSScriptRoot "..\..")
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { $env:Path += ";C:\Program Files\Docker\Docker\resources\bin" }
 $sec = Read-Host "Contraseña de aplicación de $Email (no se muestra)" -AsSecureString
 $pwd_ = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)) -replace "\s", ""
 if (-not $pwd_) { Write-Host "Vacía: no se cambia nada."; exit 1 }

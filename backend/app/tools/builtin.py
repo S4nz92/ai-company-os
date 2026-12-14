@@ -5,6 +5,7 @@ import ipaddress
 import re
 import socket
 import smtplib
+from email.headerregistry import Address
 from email.message import EmailMessage
 from urllib.parse import urlparse
 
@@ -325,14 +326,15 @@ def run_python(ctx, a):
     return {"exit_code": r.exit_code, "stdout": r.stdout, "stderr": r.stderr, "timed_out": r.timed_out, "network_isolated": r.network_isolated}
 
 
-def _smtp_send(to: str, subject: str, body: str) -> tuple[str, str | None]:
+def _smtp_send(to: str, subject: str, body: str, sender: str = "") -> tuple[str, str | None]:
     s = get_settings()
     if not s.smtp_host:
         return "not_configured", "SMTP no configurado: el mensaje queda en la bandeja de salida sin enviarse"
     try:
         msg = EmailMessage()
-        msg["From"], msg["To"], msg["Subject"] = s.smtp_from, to, subject
-        msg.set_content(body)
+        msg["From"] = Address(display_name=f"{sender} · AI Company OS" if sender else "AI Company OS", addr_spec=s.smtp_from)
+        msg["To"], msg["Subject"] = to, subject
+        msg.set_content(body + (f"\n\n--\n{sender}. Mensaje enviado por un agente de IA de AI Company OS." if sender else ""))
         with smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=15) as srv:
             srv.starttls()  # shortcut: solo STARTTLS (587); el puerto 465 (SSL directo) no está soportado, usar SMTP_SSL si hace falta
             if s.smtp_user and s.smtp_password:
@@ -344,7 +346,7 @@ def _smtp_send(to: str, subject: str, body: str) -> tuple[str, str | None]:
 
 
 def _outbound(ctx, a, approval_note: str = "") -> Outbound:
-    status, err = _smtp_send(a["to"], a["subject"], a["body"])
+    status, err = _smtp_send(a["to"], a["subject"], a["body"], f"{ctx.agent.name}, {ctx.agent.role_title}")
     ob = Outbound(channel="email", to_addr=a["to"], subject=a["subject"], body=a["body"], status=status, error=err, agent_id=ctx.agent.id, task_id=ctx.task.id if ctx.task else None)
     ctx.db.add(ob)
     ctx.db.flush()

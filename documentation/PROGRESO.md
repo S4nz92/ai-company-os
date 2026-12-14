@@ -132,6 +132,9 @@ cd ../frontend && npm run dev                                 # http://localhost
 - Pendiente del usuario: crear la cuenta de propietario de n8n al abrir http://localhost:5678 (solo necesaria para usar su editor; el webhook ya funciona sin ella).
 - Correo: `infrastructure/scripts/set_smtp.ps1` guarda en `.env` la contraseña de aplicación de Gmail sin mostrarla. Solo STARTTLS (587).
 - Datos de prueba nuevos: proyecto "Prueba n8n".
+- Correo verificado con Gmail real (smtp.gmail.com:587, contraseña de aplicación guardada solo en `.env`): `send_email` de `sales_lead` → `approval_required` → aprobado → `sent`; el correo llegó a la bandeja del propietario. Mejora pedida por el propietario: el remitente muestra «Nombre, Cargo · AI Company OS» y el cuerpo lleva firma «Mensaje enviado por un agente de IA» (`test_email_sender.py`; 75 tests pasan). La dirección real de envío sigue siendo la cuenta de Gmail.
+- Lección: en Windows hay que lanzar los `.ps1` con `powershell -ExecutionPolicy Bypass -File` (la política por defecto los bloquea).
+- Datos de prueba de correo: proyecto "Prueba de correo" y 2 correos reales a la cuenta del propietario.
 
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
