@@ -76,7 +76,9 @@ def start_objective(db: Session, user: User, title: str, description: str) -> di
     p = proj.create_project(db, f"Objetivo: {title}", description=description, objectives=[title], owner=_agent(db, "coo"), priority="high", kind="internal",
                             context={"objective": f"{title}. {description}", "plan_template": "objective", "workflow": "objective"}, created_by=f"user:{user.id}", actor_type="user", actor_id=user.id)
     t = ts.create_task(db, p, f"Interpretar el objetivo del propietario: {title}", description=description, assignee=ceo, priority="high", creator_type="user", creator_id=user.id,
-                       acceptance_criteria=[{"type": "tool_executed", "tool": "delegate_task"}], context={"workflow": "objective"})
+                       acceptance_criteria=[{"type": "tool_executed", "tool": "delegate_task"}], context={"workflow": "objective"},
+                       requirements=['Delega la planificación en el COO con delegate_task: assignee_key "coo", kind "planning", title "Elaborar el plan operativo: <objetivo>", '
+                                     'acceptance_criteria [{"type": "tasks_created", "min": 3}]. El COO la desglosará en tareas por departamento con plan_project; no redactes tú el plan.'])
     audit(db, "user", user.id, "objective.created", "project", p.id, {"title": title})
     db.commit()
     return {"project_id": p.id, "task_id": t.id}

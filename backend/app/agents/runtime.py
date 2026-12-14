@@ -19,6 +19,7 @@ from ..database.base import utcnow
 from ..database.models import Agent, Document, Evidence, Message, Project, Task
 from ..documents import service as docs
 from ..gateway import gateway
+from ..tasks.criteria import SECTIONS
 from ..tasks import service as ts
 from ..tools.registry import TOOLS, ToolContext, execute
 
@@ -101,6 +102,11 @@ class AgentRuntime:
             f"TAREA: {t.title}\nDescripción: {t.description}\nRequisitos: {'; '.join(t.requirements or []) or '—'}\nTipo de entregable: {t.deliverable_type or '—'}",
             "CRITERIOS DE ACEPTACIÓN (los validará Calidad, independiente de ti):\n" + _trim(t.acceptance_criteria, 1500),
         ]
+        if t.kind == "planning":  # un modelo real no conoce el catálogo de agentes ni de entregables: se le da aquí
+            roster = ", ".join(f"{a.key} ({a.role_title})" for a in self.db.scalars(select(Agent)) if a.department.key not in ("quality", "direction") and a.key != self.agent.key)
+            kinds = ", ".join(k for k in SECTIONS if k not in ("code", "proposal_sent", "proposal"))
+            parts.append("TAREA DE PLANIFICACIÓN: llama a la herramienta plan_project con 'tasks' (NO redactes un documento). Cada tarea: ref, title, description, assignee_key, depends_on (lista de refs), "
+                         f"deliverable_type. Mínimo 3 tareas, repartidas entre departamentos, y una última del Project Manager (pm, delivery_report) que dependa de las demás. Agentes (clave): {roster}. Tipos de entregable: {kinds}.")
         if t.feedback:
             parts.append("REVISIONES/CORRECCIONES PREVIAS A ATENDER:\n" + "\n".join(f"- {f.get('from')}: {f.get('text')}" for f in t.feedback[-6:]))
         for d in self._deps:

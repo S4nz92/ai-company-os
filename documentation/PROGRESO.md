@@ -84,11 +84,14 @@ cd ../frontend && npm run dev                                 # http://localhost
 - Corregido en `runtime.py` (`_context_text`): se incluye `project_id` y la lista `delegate_to` cuando el agente puede delegar. 68 tests OK.
 - PRJ-0010 (con el arreglo): el CEO delegó en el COO correctamente; el COO estaba en ejecución y la tarea del CEO en revisión al cerrar. Resultado completo de la cadena (CEO→COO→Investigación→Estrategia→Comunicación→PM) NO verificado todavía; estimado 20–30 min con el router gratuito.
 - Nota: al reconstruir el worker, las tareas en curso se reintentan y compiten por el bloqueo por agente con la prueba nueva (PRJ-0009 y PRJ-0010 se intercalaron).
+- Hallazgos posteriores (PRJ-0010/0011): (1) el CEO con modelo real delegaba una tarea genérica al COO, que escribía un plan de 414 palabras en vez de planificar: el proyecto se completaba con solo 2 tareas. Arreglo: `workflows.py` `start_objective` añade a la tarea del CEO requisitos explícitos (delegar kind `planning` con criterio `tasks_created` min 3). (2) El COO terminaba sin llamar a `plan_project` (0 tareas, rechazado por Calidad). Arreglo: `runtime.py` `_context_text` añade, solo en tareas `planning`, instrucciones de usar `plan_project` con lista de agentes (`role_title`) y tipos de entregable. 68 tests OK.
+- ESTADO AL PAUSAR: la 8.ª prueba (PRJ-0012, con ambos arreglos) estaba en ejecución (CEO en curso); resultado NO verificado. Perfil gratuito `freellm-auto` asignado a ceo, coo, strategy_lead, marketing_lead, pm, research_lead. FreeLLMAPI (bandeja) y Docker Desktop deben estar abiertos para continuar; al reiniciar el PC: abrir FreeLLMAPI, abrir Docker Desktop y `docker compose up -d` en la carpeta del proyecto. Commits locales sin subir a GitHub (requiere token nuevo).
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
 3. Decidir sobre git (commit/repositorio) â€” aÃºn no hecho.
 4. Cubrir lo pendiente de la secciÃ³n 5 segÃºn prioridad del negocio.
+
 
 
 
