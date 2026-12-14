@@ -51,5 +51,14 @@ Si el contenedor se reciclara, `.venv` y `node_modules` hay que recrearlos (`pip
 ## 8. Siguientes pasos acordados/sugeridos
 1. Resolver el push a GitHub (sección 6). 2. Probar `docker compose up` en una máquina con Docker. 3. Configurar un modelo real y evaluar la calidad de los agentes. 4. Priorizar lo no implementado (sección 4).
 
+## 10. Sesión 2 (2026-12-14, Windows 11) — estado actual
+- El repo existe: https://github.com/S4nz92/ai-company-os (rama `master`, público). Trabajo local en `C:\Users\secur\Desktop\PROYECTOS CLAUDE\ai-company-os` (se bajó como zip; sin credenciales de GitHub en esta sesión, ver sección 6 de PROGRESO.md para el estado del push).
+- Cambios de código: `backend/app/tools/sandbox.py` portable a Windows (sin límites/aislamiento fuera de Linux); test de sandbox salta comprobaciones solo-Linux; `docker-compose.yml` desactiva el healthcheck del worker (heredaba el de la API y salía `unhealthy`).
+- Instalado en el PC: Docker Desktop 4.102 (engine 29.10.1), WSL 3.0.5 (winget). Stack levantado con `python infrastructure/scripts/make_env.py` + `docker compose up -d --build`; web http://127.0.0.1:8080, API :8000. Contraseña del propietario en `.env` (`AICOS_OWNER_PASSWORD`, no se versiona).
+- Verificado: backend 66 tests y frontend 9 tests en Windows; Docker compose OK; objetivo completo (6 tareas); UI en navegador (13 secciones, auditoría íntegra); escrituras UI: Nuevo cliente → aprobación L2 → Cliente acepta → proyecto de entrega 8/8.
+- Pendiente: modelo real (Ollama o API externa; los proveedores solo se probaron con transporte simulado), ingresos/gastos en Finanzas desde la UI, rechazar aprobaciones, backup/restore en contenedor.
+- Datos de prueba en la BD Docker: cliente ficticio "Empresa Prueba SL", PRJ-0001/2/3 (`docker compose down -v` para borrar).
+- Nota de uso del navegador integrado: bloquea `confirm()`; para "Cliente acepta" hay que sobrescribir `window.confirm = () => true`.
+
 ## 9. Preferencias del usuario observadas
 Habla español; quiere trabajo real y verificable, sin afirmaciones no probadas; pide guardar el avance para no perder contexto.

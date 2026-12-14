@@ -25,6 +25,7 @@ services:
     env_file: .env
     environment: { AICOS_AUTO_CREATE_TABLES: "false" }
     command: ["python", "-m", "app.worker_main"]
+    healthcheck: { disable: true }  # el HEALTHCHECK de la imagen consulta :8000 (API); el worker no sirve HTTP
     depends_on: { api: { condition: service_healthy } }
   web:
     build: ./frontend

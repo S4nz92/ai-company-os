@@ -45,6 +45,20 @@ cd ../frontend && npm run dev                                 # http://localhost
 ```
 (El PostgreSQL y Redis de /tmp se detuvieron al terminar; hay que volver a levantarlos si se quiere repetir la prueba contra ellos.)
 
+## 6b. Sesión 2026-12-14 (Windows 11, sin Docker ni git)
+- Repo bajado como zip a `C:\Users\secur\Desktop\PROYECTOS CLAUDE\ai-company-os` (sin `.git`; el remoto es `S4nz92/ai-company-os`, rama `master`).
+- Corregido: `backend/app/tools/sandbox.py` importaba `resource`/`geteuid`/`preexec_fn`/`unshare` (solo Linux) y rompía la recolección de tests en Windows. Ahora es portable; en Windows el sandbox corre SIN límites ni aislamiento de red (solo para desarrollo; el real es Linux/Docker). El test de sandbox salta las comprobaciones de red y de escritura en `/etc` fuera de Linux.
+- Verificado en Windows (Python 3.12, SQLite): backend 66 passed; frontend 9 passed y `tsc --noEmit` OK.
+- Docker Desktop 4.102 (engine 29.10.1) y WSL 3.0.5 instalados con winget (tras habilitar WSL y Plataforma de máquina virtual y reiniciar).
+- Verificado en esta máquina: `make_env.py` + `docker compose up -d --build` OK; postgres, redis, api sanos, worker iniciado y web sirviendo en :8080; login del propietario y listado de 13 agentes OK tanto por la API (:8000) como por el proxy nginx (:8080/api). Healthcheck de la API: `/health`.
+- Objetivo completo en Docker (vía `POST /api/objectives` por nginx): worker en contenedor completó las 6 tareas (interpretar, plan operativo, investigación, estrategia, comunicación, informe) con el modelo mock.
+- Corregido: el worker heredaba el HEALTHCHECK de la API (:8000) y salía `unhealthy`; `docker-compose.yml` lo desactiva para ese servicio.
+- UI verificada en navegador (stack Docker, http://127.0.0.1:8080): login y las 12 secciones (Oficina, Dashboard, Tareas, Proyectos, Aprobaciones, Comunicación, Agentes, Organigrama, CRM, Finanzas, Documentación, Auditoría, Configuración) cargan con datos reales y sin errores de consola; "Verificar integridad" → cadena íntegra, 60 registros. Vista a ancho de panel estrecho (~480 px) correcta.
+- Escrituras desde la UI verificadas (Docker, modelo mock, cliente ficticio example.com): "Nuevo cliente" → PRJ-0002 preventa (5 tareas) → aprobación L2 `send_proposal` (8.231,25 €) en pantalla → aprobar → CRM "Propuesta" → "Cliente acepta" → PRJ-0003 entrega (8/8 tareas completadas). Sin errores de consola. El `confirm()` de "Cliente acepta" hay que responderlo manualmente (el panel del navegador lo cancela por defecto). No hay SMTP configurado: la propuesta no sale de la bandeja interna.
+- Datos de prueba creados en la BD de Docker: cliente "Empresa Prueba SL", PRJ-0001/0002/0003 (borrar con `docker compose down -v` si se quiere partir de cero).
+- No verificado: registrar ingresos/gastos en Finanzas desde la UI (la rentabilidad sigue en 0 porque la contabilidad oficial la introduce una persona), rechazar/solicitar cambios en aprobaciones, backup/restore en contenedor, IA real.
+- Sigue sin probarse (en Docker): PostgreSQL/Redis reales en esta máquina, IA real.
+
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una máquina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
