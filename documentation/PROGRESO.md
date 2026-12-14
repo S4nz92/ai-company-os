@@ -113,6 +113,12 @@ cd ../frontend && npm run dev                                 # http://localhost
 - Corrección: `runtime.n_act` comprueba en cada paso que la tarea sigue `in_execution` y, si no, termina; `worker.execute_task` libera al agente (sin `handle_failure`) cuando la tarea está cancelada, en el camino normal, en el de excepción y en el de salida temprana.
 - Verificado: test nuevo `test_cancel_running.py` (70 tests pasan) y prueba en vivo (PRJ-0014, modelo gratuito): al cancelar la tarea en ejecución, 0 bloqueos a los 8 s y tarea `cancelled`. PRJ-0014 queda cancelado (dato de prueba).
 - No cubierto: una llamada al modelo ya en curso termina antes de que se detecte la cancelación (hasta ~un paso).
+
+## 6k. Finanzas y aprobaciones verificadas (2026-12-14)
+- Finanzas: ingreso 1.200,50 € y gasto 300 € por API, gasto 50 € desde el formulario de la interfaz. Totales correctos (ingresos 1.200,50, gastos 350, resultado 850,50, margen 70,8 %), importe negativo rechazado (422), estimación de agente separada de la contabilidad oficial, auditoría `finance.entry` por cada movimiento.
+- Aprobaciones: rechazar y pedir cambios probados en la interfaz (PRJ-0015) y con `test_approval_outcomes.py` (72 tests pasan). Rechazar deja la tarea en `rejected` con el motivo; pedir cambios la devuelve a `assigned` con la nota como `feedback` y no bloquea una nueva solicitud. Ningún pago se ejecutó. Ambos quedan en la auditoría.
+- Observación: la tarea devuelta con cambios se reejecutó y Calidad la rechazó por no tener criterios de aceptación (comportamiento esperado: las tareas de prueba creadas a mano no los llevan).
+- Datos de prueba creados: 3 movimientos en Finanzas, PRJ-0014 y PRJ-0015 (a limpiar en la tarea 9).
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
