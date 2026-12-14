@@ -59,6 +59,13 @@ cd ../frontend && npm run dev                                 # http://localhost
 - No verificado: registrar ingresos/gastos en Finanzas desde la UI (la rentabilidad sigue en 0 porque la contabilidad oficial la introduce una persona), rechazar/solicitar cambios en aprobaciones, backup/restore en contenedor, IA real.
 - Sigue sin probarse (en Docker): PostgreSQL/Redis reales en esta máquina, IA real.
 
+## 6c. Prueba de modelo real (2026-12-14): Ollama + qwen2.5:3b en CPU
+- Instalado con winget: Ollama 0.40.22; modelo `qwen2.5:3b` (1,9 GB). PC: i5-1335U, 15,6 GB RAM, sin GPU dedicada.
+- Config aplicada por API (persistida en la BD Docker, no en el repo): proveedor `ollama` con base_url `http://host.docker.internal:11434` (desde contenedor, `localhost` no es el host); perfil `ollama-llama3` cambiado a `qwen2.5:3b`, timeout 300 s, max_tokens 1500, habilitado. "Probar proveedor": OK (1,3 s). El contenedor api alcanza el host.
+- Prueba: objetivo "Estudio de mercado… Aragón" (PRJ-0004) con el agente de Investigación (`research_lead`) usando qwen2.5:3b y el simulado de respaldo. Las llamadas tardan ~20–35 s cada una. El COO planificó correctamente (tareas interpretar y plan operativo completadas), pero la tarea de Investigación NO se completó: intento 1 «Tiempo máximo de ejecución superado» (`max_runtime`, runtime.py:174); intento 2 «máximo de pasos (12) sin finalizar» (el modelo repite `web_fetch`, llama a una herramienta inexistente y no entrega el informe con las 5 secciones exigidas). 0 errores del proveedor: el transporte funciona; falla el rendimiento/capacidad del modelo pequeño.
+- Conclusión: el cableado de Ollama funciona, pero 3B en CPU no sirve para agentes con herramientas. Se devolvió `research_lead` al modelo simulado. Opciones: probar un modelo mayor/otra máquina con GPU, o usar API externa (Anthropic) para los agentes; subir `max_runtime`/`max_steps` solo si se usa un modelo local más lento.
+- Pendiente tras esto: PRJ-0004 puede quedar con tareas pendientes/falladas (datos de prueba; `docker compose down -v` limpia).
+
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una máquina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
