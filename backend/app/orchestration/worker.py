@@ -30,13 +30,19 @@ def execute_task(task_id: str, worker_id: str) -> None:
     agent_id = None
     try:
         task = db.get(Task, task_id)
-        if not task or task.status != "in_execution":
+        if not task:
             return
         agent = db.get(Agent, task.assignee_agent_id)
         agent_id = agent.id
+        if task.status != "in_execution":  # cancelada tras reclamarla: el agente sigue bloqueado por el claim
+            q.finish_agent(db, agent.id)
+            return
         out = AgentRuntime(db, agent, task).run()
         db.expire_all()
         task = db.get(Task, task_id)
+        if task.status == "cancelled":  # el propietario la canceló mientras corría: solo liberar al agente
+            q.finish_agent(db, agent.id)
+            return
         if out.kind == "waiting_approval":
             ts.transition(db, task, "requires_approval", "agent", agent.id, f"Esperando aprobación humana ({out.detail})")
             db.commit()
@@ -56,8 +62,9 @@ def execute_task(task_id: str, worker_id: str) -> None:
             q.finish_agent(db, agent_id, "blocked")
     except Exception as e:  # noqa: BLE001
         log.exception("Error ejecutando tarea %s", task_id)
+        db.rollback()
         t = db.get(Task, task_id)
-        if t:
+        if t and t.status != "cancelled":
             q.handle_failure(db, t, f"{type(e).__name__}: {e}", fatal=False)
         if agent_id:
             q.finish_agent(db, agent_id, "idle")

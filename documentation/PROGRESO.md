@@ -106,7 +106,13 @@ cd ../frontend && npm run dev                                 # http://localhost
 ## 6i. Resiliencia corregida (2026-12-14)
 - `worker_main.py` borra los bloqueos `agent:%` al arrancar (supone un único worker; con varios habría que usar `holder` por worker). Verificado: bloqueo de prueba insertado, worker reiniciado, 0 bloqueos.
 - `frontend/nginx.conf`: `resolver 127.0.0.11` + `proxy_pass` con variable, para re-resolver el api. Verificado: tras reconstruir solo `api`, `/health` por :8080 devuelve 200 sin reiniciar web.
-- No cubierto: cancelar una tarea en ejecución sin reiniciar el worker sigue reteniendo el bloqueo hasta el ttl. Tests: 69 pasan.
+- Tests: 69 pasaban.
+
+## 6j. Cancelar tareas en ejecución (2026-12-14)
+- Causa: al cancelar, el worker no se enteraba; el runtime seguía gastando pasos/modelo y el agente conservaba el bloqueo hasta el ttl (600 s). Además, si se cancelaba entre reclamar y empezar, `execute_task` salía sin liberar al agente.
+- Corrección: `runtime.n_act` comprueba en cada paso que la tarea sigue `in_execution` y, si no, termina; `worker.execute_task` libera al agente (sin `handle_failure`) cuando la tarea está cancelada, en el camino normal, en el de excepción y en el de salida temprana.
+- Verificado: test nuevo `test_cancel_running.py` (70 tests pasan) y prueba en vivo (PRJ-0014, modelo gratuito): al cancelar la tarea en ejecución, 0 bloqueos a los 8 s y tarea `cancelled`. PRJ-0014 queda cancelado (dato de prueba).
+- No cubierto: una llamada al modelo ya en curso termina antes de que se detecte la cancelación (hasta ~un paso).
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.

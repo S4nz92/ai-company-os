@@ -180,6 +180,9 @@ class AgentRuntime:
         return {"transcript": transcript, "results": results, "pending": None, "step": st.get("step", 0) + 1}
 
     def n_act(self, st: RState) -> RState:
+        self.db.commit()
+        if self.db.scalar(select(Task.status).where(Task.id == self.task.id)) != "in_execution":
+            return {"error": "Tarea cancelada"}  # cancelada o movida por otro: dejar de gastar pasos y modelo
         if time.monotonic() - self.started > self.max_runtime:
             return {"error": "Tiempo máximo de ejecución superado"}
         if st.get("step", 0) >= self.max_steps:
