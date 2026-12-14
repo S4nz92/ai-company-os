@@ -203,6 +203,7 @@ class AgentRuntime:
             tr = [*st.get("transcript", []), {"role": "assistant", "content": res.text[:500]}, {"role": "user", "content": "Respuesta inválida. Responde solo con el JSON del protocolo."}]
             return {"transcript": tr, "invalid": inv}
         if "final" in action:
+            ts.record_event(self.db, self.task, "final_raw", "agent", self.agent.id, {"text": res.text[:700]})  # depuración de modelos reales
             self._checkpoint(st)
             return {"final": action["final"]}
         new = self._exec_tool(st, action["tool"], action.get("args") or {}, res.text)
@@ -218,7 +219,9 @@ class AgentRuntime:
             n = st.get("nudges", 0) + 1
             if n > 2:
                 return {"error": "El agente finalizó sin producir el entregable requerido"}
-            tr = [*st.get("transcript", []), {"role": "user", "content": "Aún no has creado el entregable (documento). Créalo con create_document antes de finalizar."}]
+            secs = SECTIONS.get(t.deliverable_type or "", []) or ["Resumen", "Desarrollo", "Conclusiones"]
+            ejemplo = '{"thought": "creo el entregable", "tool": "create_document", "args": {"title": "' + t.title[:60] + '", "doc_type": "' + (t.deliverable_type or "generic_report") + '", "content": "# ...\\n\\n## ' + secs[0] + '\\n..."}}'
+            tr = [*st.get("transcript", []), {"role": "user", "content": f"No has creado el entregable. NO finalices todavía: responde ahora con esta llamada (rellena el contenido completo con las secciones {', '.join(secs)}, cada una como título '## '): {ejemplo}"}]
             return {"transcript": tr, "final": None, "nudges": n}
         needs_plan = any(c.get("type") == "tasks_created" for c in t.acceptance_criteria or [])
         if needs_plan and not self.db.scalar(select(func.count()).select_from(Task).where(Task.parent_task_id == t.id, Task.kind != "correction")):

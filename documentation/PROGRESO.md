@@ -92,11 +92,16 @@ cd ../frontend && npm run dev                                 # http://localhost
 - Carencia de resiliencia (NO corregida): el bloqueo exclusivo por agente (`resource_locks`, `ttl=600` s en `orchestration/queue.py`) queda retenido hasta 10 min si el worker se reinicia o se cancela una tarea en ejecución; las tareas del agente esperan sin motivo aparente. Solución manual: `docker compose exec postgres psql -U aicos -d aicos -c "delete from resource_locks where resource_key like 'agent:%'"`. Mejora pendiente: liberar bloqueos de workers muertos al arrancar o al cancelar.
 - Carencia (NO corregida): tras reconstruir solo `api`, nginx conserva la IP antigua y devuelve 502; arreglo manual `docker compose restart web`. Mejora pendiente: `resolver 127.0.0.11` en `frontend/nginx.conf`.
 - Se canceló vía API todo el trabajo abierto de pruebas anteriores (PRJ-0004…0012).
+- Resultado PRJ-0013 (9.ª prueba, modelo gratuito `auto`): CEO y COO completados; el COO planificó con `plan_project` y creó 4 tareas; Investigación y Administración (esta con el simulado) completadas. Marketing (modelo real) quedó BLOQUEADA: el modelo finaliza sin llamar a `create_document`, afirma cumplir las secciones e inventa un `deliverable_doc_id` inexistente («PRJ-0013-marketing-plan-001»), incluso tras recibir el ejemplo exacto de la llamada. La puerta de evidencias lo detiene (3 intentos → bloqueada). El PM quedó pendiente (depende de Marketing). Es una debilidad del modelo que el router gratuito asigna a ese agente, no un fallo de la plataforma: el control anti-falsa-completitud funciona.
+- Cambios: `n_verify` con aviso concreto (llamada de ejemplo + secciones exigidas); evento `final_raw` por cada finalización (texto crudo del modelo, visible en los eventos de la tarea) para depurar. 68 tests OK.
+- Para continuar: (a) elegir en FreeLLMAPI un modelo concreto/cadena más fuerte en vez de `auto` (cambiar `model_name` del perfil `freellm-auto`), o (b) usar la API de Anthropic para los agentes de entregables, o (c) mantener el simulado de respaldo reintentando con él cuando el real no entregue (no implementado).
+- Datos de prueba abiertos: PRJ-0013 (Marketing bloqueada, PM pendiente).
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
 3. Decidir sobre git (commit/repositorio) â€” aÃºn no hecho.
 4. Cubrir lo pendiente de la secciÃ³n 5 segÃºn prioridad del negocio.
+
 
 
 
