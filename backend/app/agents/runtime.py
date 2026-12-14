@@ -96,7 +96,8 @@ class AgentRuntime:
     def _context_text(self) -> str:
         t, p = self.task, self.project
         parts = [
-            f"PROYECTO: {p.code} · {p.name}\nDescripción: {p.description}\nObjetivos: {'; '.join(p.objectives or [])}",
+            f"PROYECTO: {p.code} · {p.name} (project_id: {p.id}; en las herramientas puedes omitirlo y se usa este)\nDescripción: {p.description}\nObjetivos: {'; '.join(p.objectives or [])}"
+            + (f"\nPuedes delegar a estos agentes (usa su clave exacta): {', '.join(self.limits.get('delegate_to') or [])}" if self.limits.get("can_delegate") else ""),
             f"TAREA: {t.title}\nDescripción: {t.description}\nRequisitos: {'; '.join(t.requirements or []) or '—'}\nTipo de entregable: {t.deliverable_type or '—'}",
             "CRITERIOS DE ACEPTACIÓN (los validará Calidad, independiente de ti):\n" + _trim(t.acceptance_criteria, 1500),
         ]

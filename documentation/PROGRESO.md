@@ -78,11 +78,18 @@ cd ../frontend && npm run dev                                 # http://localhost
 - RESULTADO FINAL (PRJ-0008, modelo gratuito FreeLLMAPI `auto` en `research_lead`): las 6 tareas completadas a la primera; Investigación en 7 pasos, informe de 601 palabras con las 5 secciones en Markdown, validado por Calidad (4/4 comprobaciones), coste 0. PRJ-0007 (antes del último arreglo) se bloqueó por agotar los 12 pasos investigando sin entregar.
 - Arreglo final (`runtime.py` n_act): cuando quedan ≤4 pasos se añade un aviso al prompt para crear el entregable y finalizar (un modelo real no conoce su presupuesto de pasos). Con los tres arreglos (títulos Markdown, parse_action tolerante, aviso de pasos) la prueba pasa. Una sola ejecución exitosa: la fiabilidad con el router gratuito (modelos distintos por llamada) no está medida. ~7-8 min por objetivo.
 - Pendiente: probar otros agentes con modelo real (solo research_lead lo usa), repetir para medir fiabilidad.
+## 6e. Más agentes con modelo gratuito (2026-12-14)
+- Perfil `freellm-auto` asignado (con simulado de respaldo) a `ceo`, `coo`, `strategy_lead`, `marketing_lead`, `pm` y `research_lead`. Calidad (`qa_lead`) sigue con el simulado.
+- Hallazgo (PRJ-0009): el CEO falló al delegar (`Proyecto no encontrado: indica project_id` y `Agente inexistente`) porque el prompt no daba al modelo el `project_id` ni las claves de los agentes delegables (el simulado las lleva implícitas). Calidad rechazó la tarea («'delegate_task' no se ha ejecutado»).
+- Corregido en `runtime.py` (`_context_text`): se incluye `project_id` y la lista `delegate_to` cuando el agente puede delegar. 68 tests OK.
+- PRJ-0010 (con el arreglo): el CEO delegó en el COO correctamente; el COO estaba en ejecución y la tarea del CEO en revisión al cerrar. Resultado completo de la cadena (CEO→COO→Investigación→Estrategia→Comunicación→PM) NO verificado todavía; estimado 20–30 min con el router gratuito.
+- Nota: al reconstruir el worker, las tareas en curso se reintentan y compiten por el bloqueo por agente con la prueba nueva (PRJ-0009 y PRJ-0010 se intercalaron).
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
 3. Decidir sobre git (commit/repositorio) â€” aÃºn no hecho.
 4. Cubrir lo pendiente de la secciÃ³n 5 segÃºn prioridad del negocio.
+
 
 
 
