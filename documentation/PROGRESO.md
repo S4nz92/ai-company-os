@@ -75,10 +75,14 @@ cd ../frontend && npm run dev                                 # http://localhost
 - Resultado 2: el modelo a veces responde con razonamiento en texto en vez de JSON ("El modelo no devolvió JSON válido tras 3 intentos" → tarea bloqueada). Corregido: `parse_action` recorre todos los `{` y usa la última acción válida; test nuevo `backend/tests/test_parse_action.py`. Backend: 68 tests OK.
 - PRJ-0006 (prompt solo con la 1.ª corrección) quedó bloqueada por «máximo de pasos (12)». PRJ-0007 (con ambas correcciones) estaba en ejecución al cerrar; resultado NO verificado.
 - Limitación: cada paso tarda ~15–40 s con el router gratuito; con 12 pasos y `max_runtime_s` 300 la tarea de Investigación roza el límite. Solo se probó `research_lead`; el resto de agentes siguen con el simulado. Datos de prueba: PRJ-0004…0007.
+- RESULTADO FINAL (PRJ-0008, modelo gratuito FreeLLMAPI `auto` en `research_lead`): las 6 tareas completadas a la primera; Investigación en 7 pasos, informe de 601 palabras con las 5 secciones en Markdown, validado por Calidad (4/4 comprobaciones), coste 0. PRJ-0007 (antes del último arreglo) se bloqueó por agotar los 12 pasos investigando sin entregar.
+- Arreglo final (`runtime.py` n_act): cuando quedan ≤4 pasos se añade un aviso al prompt para crear el entregable y finalizar (un modelo real no conoce su presupuesto de pasos). Con los tres arreglos (títulos Markdown, parse_action tolerante, aviso de pasos) la prueba pasa. Una sola ejecución exitosa: la fiabilidad con el router gratuito (modelos distintos por llamada) no está medida. ~7-8 min por objetivo.
+- Pendiente: probar otros agentes con modelo real (solo research_lead lo usa), repetir para medir fiabilidad.
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
 3. Decidir sobre git (commit/repositorio) â€” aÃºn no hecho.
 4. Cubrir lo pendiente de la secciÃ³n 5 segÃºn prioridad del negocio.
+
 
 
