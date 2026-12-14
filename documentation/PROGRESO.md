@@ -119,6 +119,12 @@ cd ../frontend && npm run dev                                 # http://localhost
 - Aprobaciones: rechazar y pedir cambios probados en la interfaz (PRJ-0015) y con `test_approval_outcomes.py` (72 tests pasan). Rechazar deja la tarea en `rejected` con el motivo; pedir cambios la devuelve a `assigned` con la nota como `feedback` y no bloquea una nueva solicitud. Ningún pago se ejecutó. Ambos quedan en la auditoría.
 - Observación: la tarea devuelta con cambios se reejecutó y Calidad la rechazó por no tener criterios de aceptación (comportamiento esperado: las tareas de prueba creadas a mano no los llevan).
 - Datos de prueba creados: 3 movimientos en Finanzas, PRJ-0014 y PRJ-0015 (a limpiar en la tarea 9).
+
+## 6l. Backup y restauración en Docker verificados (2026-12-14)
+- `aicos.ps1 backup` (Windows, Docker Desktop) genera `backups/aicos-<fecha>.sql` (2,3 MB; empieza con BOM UTF-8, inocuo para psql). Restaurado con el mismo comando que usa `restore` en una base temporal (`aicos_restore_test`, ya borrada): conteos idénticos (15 proyectos, 79 tareas, 751 registros de auditoría…) y acentos intactos.
+- Comparación de contenido: `md5(string_agg(fila::text))` de audit_log (incluye `prev_hash`/`hash`), tasks, documents y finance_entries coincide entre original y restaurada, es decir, la cadena de auditoría sobrevive al backup.
+- No probado: el subcomando `restore` sobre la base viva (pide escribir RESTAURAR y sustituye datos; se probó el mismo pipeline en una base aparte para no arriesgar datos), `aicos.sh` en Linux, y restaurar en una máquina limpia (hace falta además copiar `.env`, sin él los secretos cifrados no se descifran).
+
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
