@@ -3,6 +3,8 @@ import signal
 
 from .core.config import get_settings
 from .core.logging import setup_logging
+from .database.models import ResourceLock
+from .database.session import SessionLocal
 from .main import init_database
 from .orchestration.worker import Worker
 
@@ -10,6 +12,10 @@ from .orchestration.worker import Worker
 def main() -> None:
     setup_logging(get_settings().log_level)
     init_database(seed_data=False)  # solo la API siembra datos
+    # shortcut: un único worker; con varios, esto soltaría bloqueos vivos de otro worker; entonces usar holder por worker
+    with SessionLocal() as db:
+        db.execute(ResourceLock.__table__.delete().where(ResourceLock.resource_key.like("agent:%")))
+        db.commit()
     w = Worker()
     signal.signal(signal.SIGTERM, lambda *_: w.stop())
     signal.signal(signal.SIGINT, lambda *_: w.stop())

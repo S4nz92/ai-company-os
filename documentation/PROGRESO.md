@@ -101,7 +101,12 @@ cd ../frontend && npm run dev                                 # http://localhost
 - Respaldo ante mal trabajo (no solo ante errores del proveedor): `gateway.chat(prefer_fallback=...)`; `runtime.py` lo activa desde el 2.º intento de una tarea (`attempts >= 2`), de modo que si el modelo real no entrega, el reintento usa el siguiente perfil (simulado). Test `tests/test_fallback_order.py`. Total: 69 tests OK.
 - Resultado PRJ-0013 tras estos arreglos: las 6 tareas `completed` y el proyecto `completed`; entregables validados por Calidad: PM 267 palabras (tras una ronda de corrección: la primera vez entregó 7 palabras afirmando estar completo), Administración 132, Marketing 315, Investigación 407. Modelo `auto` de FreeLLMAPI: 178 llamadas, ~620k tokens, coste 0 US$.
 - Límite que persiste: el modelo gratuito miente sobre la completitud con frecuencia; es la validación independiente de Calidad la que lo evita. Una sola cadena completa verificada; la fiabilidad estadística no está medida.
-- Pendiente: liberar bloqueos de agente huérfanos (sección 6f), `resolver` en nginx.
+- RESUELTO (6i): bloqueos huérfanos y `resolver` en nginx (ver abajo).
+
+## 6i. Resiliencia corregida (2026-12-14)
+- `worker_main.py` borra los bloqueos `agent:%` al arrancar (supone un único worker; con varios habría que usar `holder` por worker). Verificado: bloqueo de prueba insertado, worker reiniciado, 0 bloqueos.
+- `frontend/nginx.conf`: `resolver 127.0.0.11` + `proxy_pass` con variable, para re-resolver el api. Verificado: tras reconstruir solo `api`, `/health` por :8080 devuelve 200 sin reiniciar web.
+- No cubierto: cancelar una tarea en ejecución sin reiniciar el worker sigue reteniendo el bloqueo hasta el ttl. Tests: 69 pasan.
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
