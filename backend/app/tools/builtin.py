@@ -334,7 +334,7 @@ def _smtp_send(to: str, subject: str, body: str) -> tuple[str, str | None]:
         msg["From"], msg["To"], msg["Subject"] = s.smtp_from, to, subject
         msg.set_content(body)
         with smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=15) as srv:
-            srv.starttls()
+            srv.starttls()  # shortcut: solo STARTTLS (587); el puerto 465 (SSL directo) no está soportado, usar SMTP_SSL si hace falta
             if s.smtp_user and s.smtp_password:
                 srv.login(s.smtp_user, s.smtp_password)
             srv.send_message(msg)
@@ -379,6 +379,8 @@ def n8n_trigger(ctx, a):
             r = c.post(url, json={"event": a["event"], "data": a.get("data", {}), "source": "ai-company-os", "agent": ctx.agent.key})
     except httpx.HTTPError as e:
         raise ToolError(f"Error llamando a n8n: {type(e).__name__}") from e
+    if r.status_code >= 400:  # antes un 404/500 de n8n se daba por buena la llamada
+        raise ToolError(f"n8n respondió {r.status_code}")
     return {"status_code": r.status_code}
 
 

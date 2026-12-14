@@ -37,4 +37,15 @@ services:
     profiles: [local-llm]
     restart: unless-stopped
     volumes: [ollama:/root/.ollama]
-volumes: { pgdata: {}, ollama: {} }
+  n8n:  # opcional: docker compose --profile automation up -d  (interfaz en http://localhost:5678)
+    image: n8nio/n8n:latest
+    profiles: [automation]
+    restart: unless-stopped
+    environment:
+      N8N_SECURE_COOKIE: "false"  # acceso por http://localhost; con HTTPS delante, quitar
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+    ports: ["127.0.0.1:5678:5678"]
+    volumes: [n8ndata:/home/node/.n8n]
+volumes: { pgdata: {}, ollama: {}, n8ndata: {} }

@@ -125,6 +125,14 @@ cd ../frontend && npm run dev                                 # http://localhost
 - Comparación de contenido: `md5(string_agg(fila::text))` de audit_log (incluye `prev_hash`/`hash`), tasks, documents y finance_entries coincide entre original y restaurada, es decir, la cadena de auditoría sobrevive al backup.
 - No probado: el subcomando `restore` sobre la base viva (pide escribir RESTAURAR y sustituye datos; se probó el mismo pipeline en una base aparte para no arriesgar datos), `aicos.sh` en Linux, y restaurar en una máquina limpia (hace falta además copiar `.env`, sin él los secretos cifrados no se descifran).
 
+## 6m. n8n local (2026-12-14)
+- Servicio `n8n` opcional en `docker-compose.yml` (perfil `automation`, solo 127.0.0.1:5678, telemetría desactivada, volumen `n8ndata`). Imagen `n8nio/n8n:latest` (v3.5.8, 2,16 GB en disco).
+- Flujo "AI Company OS - evento recibido" (Webhook POST `/webhook/ai-company-os` → NoOp) importado y publicado por CLI (`n8n import:workflow` + `n8n publish:workflow`). `AICOS_N8N_WEBHOOK_URL=http://n8n:5678/webhook/ai-company-os` en `.env`.
+- Verificado: POST directo → 200 "Workflow was started"; `n8n_trigger` de un agente sin aprobación → `approval_required`; tras aprobar → `ok` con `status_code 200`. Corrección: `n8n_trigger` ahora trata un HTTP ≥400 como fallo (antes lo daba por bueno); `test_n8n_trigger.py` (74 tests pasan).
+- Pendiente del usuario: crear la cuenta de propietario de n8n al abrir http://localhost:5678 (solo necesaria para usar su editor; el webhook ya funciona sin ella).
+- Correo: `infrastructure/scripts/set_smtp.ps1` guarda en `.env` la contraseña de aplicación de Gmail sin mostrarla. Solo STARTTLS (587).
+- Datos de prueba nuevos: proyecto "Prueba n8n".
+
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
