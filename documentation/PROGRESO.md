@@ -136,6 +136,14 @@ cd ../frontend && npm run dev                                 # http://localhost
 - Lección: en Windows hay que lanzar los `.ps1` con `powershell -ExecutionPolicy Bypass -File` (la política por defecto los bloquea).
 - Datos de prueba de correo: proyecto "Prueba de correo" y 2 correos reales a la cuenta del propietario.
 
+## 6n. Avisos por Telegram (2026-12-15)
+- `core/notify.py`: `notify_owner(texto)` envía por la API de bots de Telegram en un hilo de fondo; sin configuración no hace nada y si falla solo registra el tipo de error (la URL lleva el token). Se dispara al crearse una aprobación (nombre y cargo del agente, nivel y descripción) y cuando una tarea queda bloqueada (`queue.handle_failure`).
+- Configuración: `infrastructure/scripts/set_telegram.ps1` pide el token con entrada oculta, detecta el chat (hay que escribir antes al bot), lo guarda en `.env` y reinicia api y worker. Variables `AICOS_TELEGRAM_BOT_TOKEN` / `AICOS_TELEGRAM_CHAT_ID`.
+- Verificado: `test_notify.py` (78 tests pasan) y envío real: el aviso de una aprobación de pago de prueba llegó al Telegram del propietario.
+- No hace: aprobar o rechazar desde Telegram (solo avisos); WhatsApp (exige cuenta de empresa de Meta o un servicio de pago).
+- Lección: al pegar el token se cortó una vez (33 de 46 caracteres); comprobar el número de asteriscos antes de Enter.
+- Datos de prueba: una aprobación de pago pendiente (99 €) en el proyecto "Prueba de correo".
+
 ## 7. Siguientes pasos sugeridos (no iniciados)
 1. Ejecutar `docker compose up` en una mÃ¡quina con Docker y corregir lo que falle.
 2. Configurar un modelo real y comprobar la calidad de las salidas de los agentes.
