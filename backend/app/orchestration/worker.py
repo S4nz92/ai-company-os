@@ -50,6 +50,7 @@ def execute_task(task_id: str, worker_id: str) -> None:
             return
         if out.kind == "failed":
             task.checkpoint = {}  # un fallo de lógica no se reanuda: el estado viejo (pasos gastados, avisos) haría fallar el reintento al instante
+            db.commit()  # handle_failure empieza con rollback(): sin commit el reset se perdía
             q.handle_failure(db, task, out.detail)
             q.finish_agent(db, agent.id, "blocked")
             return

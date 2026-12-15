@@ -169,3 +169,10 @@ Orden de ejecución acordado; no se pasa a la siguiente sin resolver la anterior
 7. Restaurar los ajustes de energía del PC (suspensión con corriente alterna estaba en 5 min; se puso en 0 para la medición nocturna).
 8. Decisiones del propietario pendientes: ¿modelo más fuerte que el gratuito (clave Anthropic) o seguir con FreeLLMAPI?; ¿dónde alojar la producción?
 Sin probar: `aicos.sh` en Linux, `restore` sobre la base viva, cancelar una llamada al modelo ya en curso.
+## 6o. Medicion de fiabilidad del modelo gratuito (15/12/2026)
+5 cadenas completas (objetivo "Lanzar formacion en ciberseguridad para pymes") con FreeLLMAPI:
+- 4 de 5 completadas (80 %). Duracion 3,6-8,9 min (media ~7 min). 7-10 intentos por cadena.
+- Fallo (PRJ-0020): una tarea de correccion del "Informe de entrega" llego al maximo de 12 pasos sin finalizar y quedo bloqueada.
+- Tareas de correccion: 3 en total (PRJ-0018 x2, PRJ-0020 x1); las otras 3 cadenas no necesitaron ninguna.
+- Pendiente: decidir si subir el limite de pasos o endurecer la correccion (tarea 9).
+Causa del fallo de PRJ-0020: `handle_failure` empieza con `db.rollback()`, que descartaba el reset del checkpoint hecho justo antes en el worker. Los reintentos 2 y 3 heredaban step=12 y fallaban en 2 s sin llamar al modelo. Arreglado con commit antes de handle_failure (test_checkpoint_reset.py). Sin reintentos reales, el 80 % medido es un suelo: no se re-midio tras el arreglo.
