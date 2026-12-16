@@ -193,3 +193,5 @@ Copia previa: backups/aicos-20261216-221146.sql (no se sube a git). Borrado: pro
 - Credenciales del tunel en C:\Users\secur\.cloudflared (no se suben a git).
 - Pendiente (accion del propietario): Cloudflare Access (Zero Trust) delante de aicos.webarai.com para pedir un codigo por correo antes del login.
 - Limites: depende de que el PC este encendido y con sesion iniciada; copias en el mismo disco (sin copia externa); sin probar reinicio completo.
+## 6t. Cloudflare Access delante de la app (16/12/2026)
+Zero Trust plan gratuito (0 $/mes, hasta 50 usuarios; el propietario acepto los terminos y el cargo por exceso). Aplicacion "aicos" (aicos.webarai.com), politica "Solo propietario" (Allow, solo el correo del propietario), sesion 24 h. Verificado: sin sesion, la web y /health redirigen (302) al login de Cloudflare Access. Limite: cualquier cliente externo que llame a la API (webhooks entrantes) quedaria bloqueado; hoy no hay ninguno.
