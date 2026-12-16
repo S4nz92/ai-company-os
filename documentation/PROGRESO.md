@@ -181,3 +181,5 @@ Causa del fallo de PRJ-0020: `handle_failure` empieza con `db.rollback()`, que d
 - Seguridad: solo el chat del propietario (el chat y el usuario que pulsa deben coincidir con AICOS_TELEGRAM_CHAT_ID); el nivel 3 (pagos) nunca se resuelve desde Telegram, solo en la app; usa resolve() (auditado, exacta, un solo uso); una segunda pulsacion no repite nada.
 - shortcut: sin "pedir cambios" desde Telegram (solo aprobar/rechazar). Tests: test_telegram_approve.py (85 en total).
 - Estado: programado y probado con tests; falta desplegar (reconstruir worker y api) y probar con el movil.
+## 6q. Re-medicion tras el arreglo del checkpoint (16/12/2026)
+2 de 2 cadenas completadas (PRJ-0025: 9,4 min, 1 correccion; PRJ-0026: 11,9 min, 2 correcciones). Sumando la tanda anterior de la sesion (PRJ-0023, completada): 3 de 3 desde el arreglo. Muestra pequena; antes 4 de 5.
