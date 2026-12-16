@@ -30,7 +30,7 @@ pre { background: #0a0f24; border: 1px solid var(--line); border-radius: 10px; p
 .nav .section { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; padding: 14px 10px 4px; }
 .main { display: flex; flex-direction: column; min-width: 0; height: 100%; }
 .topbar { display: flex; align-items: center; gap: 12px; padding: 10px 22px; border-bottom: 1px solid var(--line); background: #0b1020cc; backdrop-filter: blur(8px); }
-.topbar .spacer { flex: 1; }
+.topbar .topright { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .content { padding: 22px; overflow-y: auto; flex: 1; }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
 .page-head p { margin: 2px 0 0; color: var(--muted); }

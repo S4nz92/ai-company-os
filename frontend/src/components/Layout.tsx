@@ -52,11 +52,12 @@ export function Layout() {
           <button className="btn ghost sm menu-btn" onClick={() => setMenu((m) => !m)} aria-label="Abrir menú" aria-expanded={menu}><Menu size={18} /></button>
           <button className="btn primary sm" onClick={() => setModal("client")}><Plus size={14} /> Nuevo cliente</button>
           <button className="btn sm" onClick={() => setModal("objective")}><Target size={14} /> Nuevo objetivo</button>
-          <div className="spacer" />
-          <NavLink to="/dashboard" className="row small" title="Alertas abiertas"><BellRing size={16} color={(alerts.data?.length ?? 0) > 0 ? "#fbbf24" : "#5d6a9a"} />{alerts.data?.length ?? 0}</NavLink>
-          <Activity size={14} color="#5d6a9a" />
-          <span className="small muted">{user?.name} · {user?.role}</span>
-          <button className="btn ghost sm" onClick={logout} aria-label="Cerrar sesión"><LogOut size={14} /></button>
+          <div className="topright">
+            <NavLink to="/dashboard" className="row small" title="Alertas abiertas"><BellRing size={16} color={(alerts.data?.length ?? 0) > 0 ? "#fbbf24" : "#5d6a9a"} />{alerts.data?.length ?? 0}</NavLink>
+            <Activity size={14} color="#5d6a9a" />
+            <span className="small muted">{user?.name} · {user?.role}</span>
+            <button className="btn ghost sm" onClick={logout} aria-label="Cerrar sesión"><LogOut size={14} /></button>
+          </div>
         </header>
         <main className="content"><Outlet /></main>
       </div>
