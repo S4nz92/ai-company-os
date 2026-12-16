@@ -51,4 +51,6 @@ def require(min_role: str):
 
 
 def client_ip(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
+    # shortcut: se confía en X-Forwarded-For porque nginx lo sobrescribe y el puerto 8000 solo escucha en localhost; si se expone el api directo, quitarlo
+    fwd = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    return fwd or (request.client.host if request.client else "unknown")

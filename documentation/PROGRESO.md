@@ -185,3 +185,11 @@ Causa del fallo de PRJ-0020: `handle_failure` empieza con `db.rollback()`, que d
 2 de 2 cadenas completadas (PRJ-0025: 9,4 min, 1 correccion; PRJ-0026: 11,9 min, 2 correcciones). Sumando la tanda anterior de la sesion (PRJ-0023, completada): 3 de 3 desde el arreglo. Muestra pequena; antes 4 de 5.
 ## 6r. Limpieza de datos de prueba (16/12/2026)
 Copia previa: backups/aicos-20261216-221146.sql (no se sube a git). Borrado: proyectos, tareas, documentos, aprobaciones, finanzas, clientes, mensajes, correos salientes, alertas, bloqueos y memoria de ambito proyecto. Conservado: agentes (13), usuario propietario, proveedores, ajustes, memoria de empresa (7), audit_log (1847, cadena verificada valida) y llm_calls (historial de coste).
+## 6s. Puesta en produccion en este PC con Cloudflare Tunnel (16/12/2026)
+- URL: https://aicos.webarai.com (tunel "aicos" de Cloudflare hacia http://127.0.0.1:8080). Sin puertos abiertos en el router.
+- Endurecido: web solo en 127.0.0.1:8080 (verificado que la LAN no la ve); IP real del visitante (CF-Connecting-IP -> X-Forwarded-For) para el limite de login (verificado: 429 tras 7 fallos); CORS con el dominio; entorno production y secretos aleatorios.
+- Arranque: tarea programada "AICOS Tunel Cloudflare" (al iniciar sesion) y contenedores con restart unless-stopped. Copias: tarea "AICOS Backup diario" (03:00, 14 dias, script backup_daily.ps1; probada).
+- Suspension: se deja desactivada con el PC enchufado (el servicio debe estar disponible). Con bateria sigue igual que antes.
+- Credenciales del tunel en C:\Users\secur\.cloudflared (no se suben a git).
+- Pendiente (accion del propietario): Cloudflare Access (Zero Trust) delante de aicos.webarai.com para pedir un codigo por correo antes del login.
+- Limites: depende de que el PC este encendido y con sesion iniciada; copias en el mismo disco (sin copia externa); sin probar reinicio completo.
