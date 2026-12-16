@@ -183,3 +183,5 @@ Causa del fallo de PRJ-0020: `handle_failure` empieza con `db.rollback()`, que d
 - Estado: programado y probado con tests; falta desplegar (reconstruir worker y api) y probar con el movil.
 ## 6q. Re-medicion tras el arreglo del checkpoint (16/12/2026)
 2 de 2 cadenas completadas (PRJ-0025: 9,4 min, 1 correccion; PRJ-0026: 11,9 min, 2 correcciones). Sumando la tanda anterior de la sesion (PRJ-0023, completada): 3 de 3 desde el arreglo. Muestra pequena; antes 4 de 5.
+## 6r. Limpieza de datos de prueba (16/12/2026)
+Copia previa: backups/aicos-20261216-221146.sql (no se sube a git). Borrado: proyectos, tareas, documentos, aprobaciones, finanzas, clientes, mensajes, correos salientes, alertas, bloqueos y memoria de ambito proyecto. Conservado: agentes (13), usuario propietario, proveedores, ajustes, memoria de empresa (7), audit_log (1847, cadena verificada valida) y llm_calls (historial de coste).
