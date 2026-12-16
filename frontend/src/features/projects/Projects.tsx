@@ -73,9 +73,9 @@ export function DependencyGraph({ tasks, deps, onOpen }: { tasks: Obj[]; deps: {
       {deps.map((d, i) => { const a = pos[d.depends_on], b = pos[d.task_id]; if (!a || !b) return null; return <path key={i} d={`M${a.x + W},${a.y + H / 2} C${a.x + W + 30},${a.y + H / 2} ${b.x - 30},${b.y + H / 2} ${b.x},${b.y + H / 2}`} stroke="#5d6a9a" fill="none" markerEnd="url(#arr)" />; })}
       {tasks.map((t) => (
         <g key={t.id} transform={`translate(${pos[t.id].x},${pos[t.id].y})`} style={{ cursor: "pointer" }} onClick={() => onOpen(t.id)}>
-          <rect width={W} height={H} rx={10} fill="#121a36" stroke={col[t.status] ?? "#475569"} strokeWidth={2} />
-          <text x={10} y={22} fill="#e6eaf8" fontSize={11} fontWeight={600}>{t.title.length > 27 ? t.title.slice(0, 26) + "…" : t.title}</text>
-          <text x={10} y={40} fill="#8e9ac4" fontSize={10}>{t.assignee_avatar} {t.assignee_name} · {t.status}</text>
+          <rect width={W} height={H} rx={10} style={{ fill: "var(--panel)" }} stroke={col[t.status] ?? "#475569"} strokeWidth={2} />
+          <text x={10} y={22} style={{ fill: "var(--text)" }} fontSize={11} fontWeight={600}>{t.title.length > 27 ? t.title.slice(0, 26) + "…" : t.title}</text>
+          <text x={10} y={40} style={{ fill: "var(--muted)" }} fontSize={10}>{t.assignee_avatar} {t.assignee_name} · {t.status}</text>
         </g>
       ))}
     </svg></div>
