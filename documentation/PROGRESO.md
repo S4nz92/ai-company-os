@@ -176,3 +176,8 @@ Sin probar: `aicos.sh` en Linux, `restore` sobre la base viva, cancelar una llam
 - Tareas de correccion: 3 en total (PRJ-0018 x2, PRJ-0020 x1); las otras 3 cadenas no necesitaron ninguna.
 - Pendiente: decidir si subir el limite de pasos o endurecer la correccion (tarea 9).
 Causa del fallo de PRJ-0020: `handle_failure` empieza con `db.rollback()`, que descartaba el reset del checkpoint hecho justo antes en el worker. Los reintentos 2 y 3 heredaban step=12 y fallaban en 2 s sin llamar al modelo. Arreglado con commit antes de handle_failure (test_checkpoint_reset.py). Sin reintentos reales, el 80 % medido es un suelo: no se re-midio tras el arreglo.
+## 6p. Aprobar y rechazar desde Telegram (16/12/2026)
+- Cada aviso de aprobacion de nivel 1-2 lleva botones Aprobar / Rechazar. Se reciben con getUpdates en un hilo del worker (sin URL publica).
+- Seguridad: solo el chat del propietario (el chat y el usuario que pulsa deben coincidir con AICOS_TELEGRAM_CHAT_ID); el nivel 3 (pagos) nunca se resuelve desde Telegram, solo en la app; usa resolve() (auditado, exacta, un solo uso); una segunda pulsacion no repite nada.
+- shortcut: sin "pedir cambios" desde Telegram (solo aprobar/rechazar). Tests: test_telegram_approve.py (85 en total).
+- Estado: programado y probado con tests; falta desplegar (reconstruir worker y api) y probar con el movil.

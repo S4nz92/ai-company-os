@@ -36,7 +36,7 @@ def test_sends_to_telegram_and_survives_failure(monkeypatch):
 
 def test_approval_request_notifies_owner(db, monkeypatch):
     sent = []
-    monkeypatch.setattr(notify, "notify_owner", lambda text, wait=False: sent.append(text))
+    monkeypatch.setattr(notify, "notify_owner", lambda text, wait=False, buttons=None: sent.append(text))
     out = call(db, "finance_lead", "make_payment", PAY, make_task(db))
     assert out.status == "approval_required"
     assert len(sent) == 1 and "aprobación nivel 3" in sent[0]

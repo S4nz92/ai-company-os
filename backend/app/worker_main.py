@@ -16,6 +16,11 @@ def main() -> None:
     with SessionLocal() as db:
         db.execute(ResourceLock.__table__.delete().where(ResourceLock.resource_key.like("agent:%")))
         db.commit()
+    from .core.telegram_bot import start_polling
+    import threading
+
+    stop_tg = threading.Event()
+    start_polling(stop_tg)
     w = Worker()
     signal.signal(signal.SIGTERM, lambda *_: w.stop())
     signal.signal(signal.SIGINT, lambda *_: w.stop())

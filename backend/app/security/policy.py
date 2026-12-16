@@ -160,5 +160,8 @@ def evaluate(
     audit(db, "agent", agent.id, "approval.requested", "approval", ap.id, {"action": action_key, "level": adef.level, "task_id": ap.task_id})
     from ..core.notify import notify_owner
 
-    notify_owner(f"🔔 {agent.name} ({agent.role_title}) pide aprobación nivel {adef.level}:\n{ap.description}\n\nResuélvelo en Aprobaciones.")
+    from ..core.telegram_bot import MAX_LEVEL, buttons_for
+
+    tail = "Responde aquí." if adef.level <= MAX_LEVEL else "Por su importe/riesgo, resuélvelo en la app (Aprobaciones)."
+    notify_owner(f"🔔 {agent.name} ({agent.role_title}) pide aprobación nivel {adef.level}:\n{ap.description}\n\n{tail}", buttons=buttons_for(ap.id, adef.level))
     return Decision(False, True, adef.level, "Se ha solicitado aprobación humana", ap.id, "approval_required")
