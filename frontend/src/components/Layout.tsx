@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Activity, BellRing, Building2, Briefcase, CheckSquare, FileText, Gauge, LogOut, MessageSquare, Network, PiggyBank, Plus, ScrollText, Settings, ShieldCheck, Target, Users, Contact } from "lucide-react";
+import { Activity, BellRing, Menu, Building2, Briefcase, CheckSquare, FileText, Gauge, LogOut, MessageSquare, Network, PiggyBank, Plus, ScrollText, Settings, ShieldCheck, Target, Users, Contact } from "lucide-react";
 import { get } from "../api/client";
 import { useAuth, isAdmin } from "../features/auth/AuthContext";
 import { NewClientModal, NewObjectiveModal } from "./Launch";
@@ -10,6 +10,7 @@ import { Dot } from "./ui";
 export function Layout() {
   const { user, logout } = useAuth();
   const [modal, setModal] = useState<null | "client" | "objective">(null);
+  const [menu, setMenu] = useState(false); // solo se usa en móvil: el menú lateral se abre como panel
   const pending = useQuery({ queryKey: ["approvals", "pending-count"], queryFn: () => get<unknown[]>("/api/approvals", { status: "pending" }), refetchInterval: 5000 });
   const alerts = useQuery({ queryKey: ["alerts", "open"], queryFn: () => get<unknown[]>("/api/alerts"), refetchInterval: 8000 });
   const services = useQuery({ queryKey: ["services-light"], queryFn: () => get("/api/monitoring/overview"), refetchInterval: 10000 });
@@ -21,7 +22,7 @@ export function Layout() {
   );
   return (
     <div className="app">
-      <aside className="sidebar">
+      <aside className={"sidebar" + (menu ? " open" : "")} onClick={() => setMenu(false)}>
         <div className="brand"><div className="logo">🏢</div><div>AI Company OS<small>Centro de dirección</small></div></div>
         <nav className="nav" aria-label="Navegación principal">
           <div className="section">Operación</div>
@@ -48,6 +49,7 @@ export function Layout() {
       </aside>
       <div className="main">
         <header className="topbar">
+          <button className="btn ghost sm menu-btn" onClick={() => setMenu((m) => !m)} aria-label="Abrir menú" aria-expanded={menu}><Menu size={18} /></button>
           <button className="btn primary sm" onClick={() => setModal("client")}><Plus size={14} /> Nuevo cliente</button>
           <button className="btn sm" onClick={() => setModal("objective")}><Target size={14} /> Nuevo objetivo</button>
           <div className="spacer" />
